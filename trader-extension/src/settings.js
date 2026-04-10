@@ -19,6 +19,28 @@ function escapeHtml(str) {
 let wallets = [];
 let solWallets = [];
 let unlocked = false;
+const DEFAULT_OVERLAY_DOMAINS = [
+  'gmgn.ai',
+  'debot.io',
+  'binance.com',
+  'okx.com',
+  'pump.fun',
+  'dexscreener.com',
+  'birdeye.so',
+  'photons.club',
+];
+
+function normalizeDomainRule(rule) {
+  return String(rule || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '').replace(/^\*\./, '');
+}
+
+function parseDomainRules(raw) {
+  if (!raw) return [];
+  return String(raw)
+    .split(/[\n,]/)
+    .map(normalizeDomainRule)
+    .filter(Boolean);
+}
 
 // 加载配置
 async function loadConfig() {
@@ -27,6 +49,7 @@ async function loadConfig() {
   const config = await chrome.storage.local.get([
     'wallets', 'rpcUrl', 'activeWalletIds', 'tipRate',
     'solWallets', 'solRpcUrl', 'solWssUrl', 'solActiveWalletIds',
+    'overlayEnabled', 'overlayDomains',
   ]);
 
   wallets = config.wallets || [];
@@ -38,6 +61,9 @@ async function loadConfig() {
   $('solRpcUrl').value = config.solRpcUrl ?? '';
   $('solWssUrl').value = config.solWssUrl ?? '';
   $('tipRate').value = config.tipRate != null && config.tipRate !== '' ? config.tipRate : '';
+  $('overlayEnabled').checked = config.overlayEnabled !== false;
+  $('overlayDomains').value = parseDomainRules(config.overlayDomains).join('\n');
+  $('overlayDefaults').textContent = `默认站点:\n${DEFAULT_OVERLAY_DOMAINS.join('\n')}`;
 
   renderWalletList(activeIds);
   renderSolWalletList(solActiveIds);
@@ -590,6 +616,27 @@ async function saveTip() {
   showToast('小费设置已保存', 'success');
 }
 
+async function saveOverlaySettings() {
+  const overlayEnabled = $('overlayEnabled').checked;
+  const rules = parseDomainRules($('overlayDomains').value);
+  await chrome.storage.local.set({
+    overlayEnabled,
+    overlayDomains: rules.join('\n'),
+  });
+  $('overlayDomains').value = rules.join('\n');
+  showToast('悬浮窗注入规则已保存', 'success');
+}
+
+async function resetOverlaySettings() {
+  $('overlayEnabled').checked = true;
+  $('overlayDomains').value = '';
+  await chrome.storage.local.set({
+    overlayEnabled: true,
+    overlayDomains: '',
+  });
+  showToast('已恢复默认注入站点', 'success');
+}
+
 // 显示提示
 function showToast(msg, type) {
   const toast = $('toast');
@@ -618,6 +665,8 @@ $('solConfirmBatchBtn').addEventListener('click', batchAddSolWallets);
 $('solSelectAllBtn').addEventListener('click', toggleSolSelectAll);
 $('solClearAllBtn').addEventListener('click', clearAllSolWallets);
 $('saveSolRpcBtn').addEventListener('click', saveSolRpc);
+$('saveOverlayBtn').addEventListener('click', saveOverlaySettings);
+$('resetOverlayBtn').addEventListener('click', resetOverlaySettings);
 
 // 密码 & 锁定
 $('setPwBtn').addEventListener('click', handleSetPassword);

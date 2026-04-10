@@ -14,7 +14,8 @@ const STATIC_FILES = [
   'icon128.png',
   'src/trader.html',
   'src/settings.html',
-  'src/theme.js'
+  'src/theme.js',
+  'src/injector.js'
 ];
 
 function ensureDir(dir) {

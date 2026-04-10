@@ -8,6 +8,7 @@ function isSol() { return state.currentChain === 'sol'; }
 function nativeSymbol() { return isSol() ? 'SOL' : 'BNB'; }
 function quoteSymbol() { return isSol() ? 'SOL' : state.quoteToken.symbol; }
 function _isNativeQuote() { return state.quoteToken.address === ETH_SENTINEL; }
+function isEmbeddedMode() { return document.body.classList.contains('embedded-mode'); }
 function getAmountInputDecimals(mode = state.tradeMode) {
   return mode === 'sell'
     ? getTradeAmountDecimals(state.currentChain, 'sell', state.tokenInfo.decimals)
@@ -364,6 +365,7 @@ export function setupEvents() {
   const tokenInput = $('tokenAddress');
   const amountInput = $('amount');
   const slippageInput = $('slippage');
+  const openFloatBtn = $('openFloatBtn');
 
   document.addEventListener('click', async (e) => {
     const clickedId = e.target.id;
@@ -394,7 +396,12 @@ export function setupEvents() {
       return;
     }
     if (t.classList?.contains('percent-btn') && t.dataset.pct) { e.preventDefault(); setPercentAmount(parseInt(t.dataset.pct, 10)); return; }
-    if (t.id === 'settingsBtn' || t.id === 'goSettingsBtn') { e.preventDefault(); location.href = 'settings.html'; return; }
+    if (t.id === 'settingsBtn' || t.id === 'goSettingsBtn') {
+      e.preventDefault();
+      if (isEmbeddedMode()) window.open(chrome.runtime.getURL('src/settings.html'), '_blank', 'noopener,noreferrer');
+      else location.href = 'settings.html';
+      return;
+    }
     if (t.classList?.contains('fast-buy') && t.dataset.amt) {
       e.preventDefault();
       const { fastBuy } = await import('./batch.js');
@@ -413,6 +420,12 @@ export function setupEvents() {
 
   const quoteSelect = $('quoteSelect');
   if (quoteSelect) quoteSelect.onchange = () => switchQuoteToken(quoteSelect.value);
+  if (openFloatBtn) {
+    openFloatBtn.onclick = async () => {
+      const res = await chrome.runtime.sendMessage({ action: 'openFloatingWindow' }).catch(() => null);
+      if (!res?.ok) showToast('悬浮窗打开失败', 'error');
+    };
+  }
 
   if (tokenInput) {
     let timer;

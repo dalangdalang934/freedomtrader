@@ -35,6 +35,7 @@ const bscClients = new Map();   // walletId -> { client, account }
 const solKeypairs = new Map();  // walletId -> Keypair
 let bscPublicClient = null;
 let solConnection = null;
+let floatingWindowId = null;
 
 function uint8ToBase64(bytes) {
   let binary = '';
@@ -245,6 +246,7 @@ const handlers = {
     unlockTime = 0;
     bscClients.clear();
     solKeypairs.clear();
+    floatingWindowId = null;
     return { ok: true };
   },
 
@@ -322,6 +324,29 @@ const handlers = {
     const wc = bscClients.get(walletId);
     return { address: wc ? wc.account.address : null };
   },
+
+  async openFloatingWindow() {
+    const url = chrome.runtime.getURL('src/trader.html?mode=float');
+
+    if (floatingWindowId !== null) {
+      try {
+        await chrome.windows.update(floatingWindowId, { focused: true, drawAttention: true });
+        return { ok: true, reused: true, windowId: floatingWindowId };
+      } catch (_) {
+        floatingWindowId = null;
+      }
+    }
+
+    const win = await chrome.windows.create({
+      url,
+      type: 'popup',
+      focused: true,
+      width: 430,
+      height: 900,
+    });
+    floatingWindowId = win.id ?? null;
+    return { ok: true, reused: false, windowId: floatingWindowId };
+  },
 };
 
 async function sendToJito(rawBase64) {
@@ -358,6 +383,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 chrome.storage.session.setAccessLevel({ accessLevel: 'TRUSTED_AND_UNTRUSTED_CONTEXTS' });
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
+
+chrome.windows.onRemoved.addListener((windowId) => {
+  if (windowId === floatingWindowId) floatingWindowId = null;
+});
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   if (changeInfo.status === 'complete' && tab.url) {

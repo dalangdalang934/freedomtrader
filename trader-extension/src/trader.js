@@ -10,6 +10,18 @@ import { detectToken } from './token.js';
 import { setConnection, stopBlockhashPrefetch } from './sol/connection.js';
 import { loadApprovedTokens } from './trading.js';
 
+function applyWindowMode() {
+  const params = new URLSearchParams(window.location.search);
+  const mode = params.get('mode');
+  const isFloatMode = mode === 'float';
+  const isEmbeddedMode = mode === 'embedded';
+  document.body.classList.toggle('float-mode', isFloatMode);
+  document.body.classList.toggle('embedded-mode', isEmbeddedMode);
+
+  const openFloatBtn = $('openFloatBtn');
+  if (openFloatBtn) openFloatBtn.style.display = (isFloatMode || isEmbeddedMode) ? 'none' : '';
+}
+
 // ── Storage keys per chain ──────────────────────────────────────────────────
 const BSC_CONFIG_KEYS = [
   'wallets', 'activeWalletIds', 'rpcUrl', 'slippage', 'tipRate',
@@ -206,6 +218,7 @@ async function init() {
 
 // ── Entry point ─────────────────────────────────────────────────────────────
 function onReady() {
+  applyWindowMode();
   init();
   setInterval(loadBalances, 30000);
   chrome.runtime.onMessage.addListener((message) => {

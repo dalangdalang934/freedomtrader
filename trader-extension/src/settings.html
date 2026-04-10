@@ -230,6 +230,40 @@
     .info-row:last-child { border-bottom: none; }
     .info-label { color: var(--text2); font-weight: 500; }
     .info-value { color: var(--accent); font-family: var(--font-mono); font-weight: 600; }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+    }
+    .check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      flex: 0 0 auto;
+    }
+    .check-row label {
+      margin: 0;
+      flex: 1;
+      color: var(--text);
+    }
+    .muted {
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 1.6;
+    }
+    .mono-hint {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      margin-top: 8px;
+      line-height: 1.7;
+      white-space: pre-line;
+    }
   </style>
 </head>
 <body>
@@ -372,6 +406,24 @@
       </div>
       <div id="wssStatus" style="font-size:11px;margin-bottom:8px;display:none;"></div>
       <button id="saveSolRpcBtn" class="btn btn-primary btn-small">保存 SOL RPC</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🪟 网页悬浮窗注入</div>
+      <div class="check-row">
+        <input id="overlayEnabled" type="checkbox" checked>
+        <label for="overlayEnabled">在命中的网站里显示可拖拽悬浮窗</label>
+      </div>
+      <div class="form-group">
+        <label>注入站点规则</label>
+        <textarea id="overlayDomains" placeholder="gmgn.ai&#10;debot.io&#10;binance.com&#10;okx.com" style="min-height: 120px;"></textarea>
+        <div class="muted">每行一个域名。填写 <code>gmgn.ai</code> 会同时匹配 <code>www.gmgn.ai</code> 和其他子域名。留空则使用默认站点列表。</div>
+        <div class="mono-hint" id="overlayDefaults"></div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button id="saveOverlayBtn" class="btn btn-primary btn-small">保存注入设置</button>
+        <button id="resetOverlayBtn" class="btn btn-secondary btn-small">恢复默认站点</button>
+      </div>
     </div>
 
     <div class="card">

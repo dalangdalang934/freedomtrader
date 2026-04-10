@@ -1,15 +1,17 @@
 {
   "manifest_version": 3,
   "name": "Freedom Trader",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "BSC + Solana 双链聚合交易终端 — 0 手续费买卖，多钱包批量交易，Pump.fun / PumpSwap / Four.meme / PancakeSwap 全覆盖，Jito 加速上链",
   "minimum_chrome_version": "114",
   "permissions": [
     "storage",
     "sidePanel",
-    "tabs"
+    "tabs",
+    "windows"
   ],
   "host_permissions": [
+    "<all_urls>",
     "https://*.blockrazor.xyz/*",
     "https://*.binance.org/*",
     "https://*.bscscan.com/*",
@@ -39,6 +41,32 @@
   "background": {
     "service_worker": "background.js"
   },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "src/injector.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/trader.html",
+        "src/trader.js",
+        "src/theme.js",
+        "icon16.png",
+        "icon48.png",
+        "icon128.png"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
   "icons": {
     "16": "icon16.png",
     "48": "icon48.png",
