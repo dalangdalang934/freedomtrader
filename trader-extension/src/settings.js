@@ -49,7 +49,7 @@ async function loadConfig() {
   const config = await chrome.storage.local.get([
     'wallets', 'rpcUrl', 'activeWalletIds', 'tipRate',
     'solWallets', 'solRpcUrl', 'solWssUrl', 'solActiveWalletIds',
-    'overlayEnabled', 'overlayDomains',
+    'overlayEnabled', 'overlayDomains', 'overlaySize',
   ]);
 
   wallets = config.wallets || [];
@@ -624,7 +624,7 @@ async function saveOverlaySettings() {
     overlayDomains: rules.join('\n'),
   });
   $('overlayDomains').value = rules.join('\n');
-  showToast('悬浮窗注入规则已保存', 'success');
+  showToast('快捷交易站点规则已保存', 'success');
 }
 
 async function resetOverlaySettings() {

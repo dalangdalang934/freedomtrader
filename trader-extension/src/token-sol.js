@@ -1,7 +1,7 @@
 import { formatUnits } from 'viem';
 import { state } from './state.js';
 import { $, isValidSolAddress, formatNum, escapeHtml } from './utils.js';
-import { showStatus } from './ui.js';
+import { showStatus, updateHeaderToken } from './ui.js';
 import { updateBalanceHint } from './wallet.js';
 import { updatePrice } from './ui.js';
 import { LAMPORTS_PER_SOL, FALLBACK_SOL_RPCS } from './sol/constants.js';
@@ -143,6 +143,7 @@ export async function detectSolToken(addr) {
       }
       badge.classList.add('show');
     }
+    updateHeaderToken(tokenName ? `${tokenName} (${symbol})` : symbol);
 
     if (hasPool) {
       showSolLPInfo(result, displaySOL, displayToken, decimals, symbol);
@@ -199,6 +200,7 @@ function showSolLPInfo(result, reserveSOL, reserveToken, decimals, symbol) {
 export function clearSolTokenDisplay() {
   state.tokenInfo = { decimals: 6, symbol: '', balance: 0n };
   state.lpInfo = { hasLP: false, isInternal: false };
+  updateHeaderToken('');
   $('tokenBalanceDisplay').textContent = '-';
   const badge = $('tokenNameBadge'); if (badge) badge.classList.remove('show');
   const lpDiv = $('lpInfo'); if (lpDiv) lpDiv.style.display = 'none';

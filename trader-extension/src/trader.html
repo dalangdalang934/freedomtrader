@@ -104,8 +104,56 @@
       font-family: var(--font-mono);
       font-size: 13px; font-weight: 700; letter-spacing: 0.5px;
       color: var(--accent);
+      display: none;
     }
-    .header-right { display:flex; align-items:center; gap:6px; }
+    .logo-kicker {
+      display: none;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-bg);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .header-token {
+      display: none;
+      align-items: center;
+      min-width: 0;
+      max-width: 260px;
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+    .header-token.show {
+      display: inline-flex;
+    }
+    .header-token-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-right {
+      display:flex;
+      flex-direction:column;
+      align-items:flex-end;
+      gap:6px;
+      min-width: 0;
+    }
+    .header-tools {
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      gap:6px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
 
     /* Wallet count chip */
     .chip {
@@ -129,9 +177,13 @@
     }
     .btn-icon:hover { background: var(--surface-hover); color: var(--text); }
     .btn-icon.float-trigger {
-      font-size: 14px;
+      width: auto;
+      min-width: 42px;
+      padding: 0 8px;
+      font-size: 11px;
       font-weight: 700;
       font-family: var(--font-mono);
+      letter-spacing: 0.06em;
     }
 
     /* Theme toggle */
@@ -152,7 +204,7 @@
       border-radius: 6px; padding: 2px;
     }
     .chain-btn {
-      padding: 4px 12px; border: none; border-radius: 4px;
+      padding: 4px 10px; border: none; border-radius: 4px;
       font-family: var(--font-mono);
       font-size: 10px; font-weight: 700; cursor: pointer;
       background: transparent; color: var(--text3);
@@ -204,6 +256,23 @@
     body.embedded-mode .card {
       border-radius: 10px;
       box-shadow: 0 1px 2px rgba(0,0,0,0.03), 0 8px 24px rgba(0,0,0,0.04);
+    }
+    body.embedded-mode .logo-kicker {
+      display: none;
+    }
+    body.embedded-mode #themeToggle,
+    body.embedded-mode #settingsBtn {
+      display: none;
+    }
+    body.embedded-mode #balanceCard {
+      display: none;
+    }
+    body.embedded-mode .logo-icon,
+    body.embedded-mode .logo-text {
+      display: none;
+    }
+    body.embedded-mode .header-token {
+      display: inline-flex;
     }
 
     /* ===== Cards ===== */
@@ -578,6 +647,52 @@
       border-top: 1px solid var(--divider);
       margin-top:10px; padding-top:2px;
     }
+    .quick-trade-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .advanced-toggle {
+      display: none;
+      width: 100%;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--card-border);
+      background: var(--surface);
+      color: var(--text2);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .advanced-toggle:hover {
+      color: var(--text);
+      background: var(--surface-hover);
+      border-color: var(--accent-border);
+    }
+    .advanced-panel {
+      margin-top: 10px;
+    }
+    body.embedded-mode .advanced-toggle {
+      display: block;
+    }
+    body.embedded-mode:not(.advanced-open) .advanced-panel {
+      display: none;
+    }
+    body.embedded-mode:not(.advanced-open) .advanced-toggle::after {
+      content: "展开完整表单";
+    }
+    body.embedded-mode.advanced-open .advanced-toggle::after {
+      content: "收起完整表单";
+    }
     .fast-row { display:flex; gap:4px; }
     .fast-btn {
       flex:1; padding:8px 0; text-align:center;
@@ -614,16 +729,22 @@
     <div class="logo">
       <img class="logo-icon" src="../icon48.png" alt="FT" width="22" height="22">
       <span class="logo-text">FreedomTrader</span>
+      <span class="logo-kicker">Quick</span>
+      <span id="headerToken" class="header-token"><span id="headerTokenText" class="header-token-text">当前代币</span></span>
     </div>
     <div class="header-right">
-      <div class="chain-switch">
-        <button type="button" class="chain-btn active" id="chainBsc" data-chain="bsc">BSC</button>
-        <button type="button" class="chain-btn" id="chainSol" data-chain="sol">SOL</button>
+      <div class="header-tools">
+        <div class="chain-switch">
+          <button type="button" class="chain-btn active" id="chainBsc" data-chain="bsc">BSC</button>
+          <button type="button" class="chain-btn" id="chainSol" data-chain="sol">SOL</button>
+        </div>
+        <div id="walletCount" class="chip chip-accent">0/0</div>
       </div>
-      <div id="walletCount" class="chip chip-accent">0/0</div>
-      <button type="button" id="openFloatBtn" class="btn-icon float-trigger" title="打开悬浮窗">▣</button>
-      <button type="button" id="themeToggle" class="theme-toggle" title="切换主题">☀</button>
-      <button id="settingsBtn" class="btn-icon">⚙</button>
+      <div class="header-tools">
+        <button type="button" id="openFloatBtn" class="btn-icon float-trigger" title="唤起网页快捷交易">GO</button>
+        <button type="button" id="themeToggle" class="theme-toggle" title="切换主题">☀</button>
+        <button id="settingsBtn" class="btn-icon">⚙</button>
+      </div>
     </div>
   </div>
 
@@ -661,7 +782,7 @@
       </div>
 
       <!-- Balance -->
-      <div class="card" style="padding:0;">
+      <div id="balanceCard" class="card" style="padding:0;">
         <div class="balance-grid">
           <div class="bal-cell">
             <div class="bal-label">BNB 余额</div>
@@ -682,78 +803,9 @@
           <button type="button" class="tab sell" id="tabSell">卖出</button>
         </div>
 
-        <div id="lpInfo"></div>
-
-        <div class="form-group">
-          <div class="form-label">
-            <span>合约地址</span>
-          </div>
-          <input id="tokenAddress" type="text" class="form-input" placeholder="0x...">
-          <div id="tokenNameBadge" class="token-badge">
-            <span id="tokenSymbolTag" class="sym"></span>
-            <span id="tokenPoolTag" class="tag"></span>
-            <span id="tokenPriceTag" class="tag" style="display:none;background:var(--surface);border:1px solid var(--card-border);color:var(--yellow);"></span>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <div class="form-label">
-            <span id="amountLabel">买入数量 (BNB/钱包)</span>
-            <span id="balanceHint" style="color:var(--text3);">-</span>
-          </div>
-          <div class="input-row">
-            <input id="amount" type="text" inputmode="decimal" class="form-input" placeholder="0.0" autocomplete="off" spellcheck="false">
-            <select id="quoteSelect" class="quote-select">
-              <option value="BNB" selected>BNB</option>
-              <option value="USDT">USDT</option>
-              <option value="USDC">USDC</option>
-            </select>
-            <button type="button" id="maxBtn" class="btn-max">MAX</button>
-          </div>
-          <div id="buyQuickRow" class="quick-row"></div>
-          <div id="sellPercentRow" class="percent-row">
-            <button type="button" class="pct-btn percent-btn" data-pct="25">25%</button>
-            <button type="button" class="pct-btn percent-btn" data-pct="50">50%</button>
-            <button type="button" class="pct-btn percent-btn" data-pct="75">75%</button>
-            <button type="button" class="pct-btn percent-btn" data-pct="100">100%</button>
-          </div>
-        </div>
-
-        <div id="priceInfo">
-          <div class="price-row">
-            <span class="lbl">预估获得</span>
-            <span id="estimatedPrice" class="val est">-</span>
-          </div>
-          <div class="price-row">
-            <span class="lbl">最低获得</span>
-            <span id="minOutput" class="val min">-</span>
-          </div>
-        </div>
-
-        <div class="warning-box" id="warningBox">⚠️ 滑点 ≥25%，注意三明治攻击风险</div>
-
-        <div class="settings-row">
-          <div class="setting-col">
-            <div class="form-label">滑点 (%)</div>
-            <div id="slipPresets" class="slip-presets"></div>
-            <input id="slippage" type="number" class="form-input" value="15" min="0.1" max="100" step="0.1">
-          </div>
-          <div class="setting-col" id="gasCol">
-            <div class="form-label" id="gasLabel">Gas (Gwei)</div>
-            <input id="gasPriceInput" type="number" class="form-input" value="3" min="0" step="any" style="margin-top:26px;">
-          </div>
-          <div class="setting-col" id="jitoCol" style="display:none;">
-            <div class="form-label">Jito Tip (SOL)</div>
-            <input id="jitoTipInput" type="number" class="form-input" value="0.0001" min="0" step="any" style="margin-top:26px;">
-          </div>
-        </div>
-
-        <button type="button" id="tradeBtn" class="btn-trade btn-buy">🚀 买入</button>
-
-        <!-- 一键快速买卖 -->
-        <div class="fast-trade">
+        <div id="fastTradeSection" class="fast-trade">
           <div class="form-label" style="margin-top:10px;">
-            <span>⚡ 快速交易</span>
+            <span class="quick-trade-kicker">⚡ Quick Trade</span>
             <span id="editQuickBtn" class="action">自定义</span>
           </div>
           <div id="fastBuyRow" class="fast-row">
@@ -785,7 +837,79 @@
           </div>
         </div>
 
-        <div id="statusBar" class="status-bar"></div>
+        <button type="button" id="advancedToggleBtn" class="advanced-toggle"></button>
+
+        <div id="advancedTradePanel" class="advanced-panel">
+          <div id="lpInfo"></div>
+
+          <div class="form-group">
+            <div class="form-label">
+              <span>合约地址</span>
+            </div>
+            <input id="tokenAddress" type="text" class="form-input" placeholder="0x...">
+            <div id="tokenNameBadge" class="token-badge">
+              <span id="tokenSymbolTag" class="sym"></span>
+              <span id="tokenPoolTag" class="tag"></span>
+              <span id="tokenPriceTag" class="tag" style="display:none;background:var(--surface);border:1px solid var(--card-border);color:var(--yellow);"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">
+              <span id="amountLabel">买入数量 (BNB/钱包)</span>
+              <span id="balanceHint" style="color:var(--text3);">-</span>
+            </div>
+            <div class="input-row">
+              <input id="amount" type="text" inputmode="decimal" class="form-input" placeholder="0.0" autocomplete="off" spellcheck="false">
+              <select id="quoteSelect" class="quote-select">
+                <option value="BNB" selected>BNB</option>
+                <option value="USDT">USDT</option>
+                <option value="USDC">USDC</option>
+              </select>
+              <button type="button" id="maxBtn" class="btn-max">MAX</button>
+            </div>
+            <div id="buyQuickRow" class="quick-row"></div>
+            <div id="sellPercentRow" class="percent-row">
+              <button type="button" class="pct-btn percent-btn" data-pct="25">25%</button>
+              <button type="button" class="pct-btn percent-btn" data-pct="50">50%</button>
+              <button type="button" class="pct-btn percent-btn" data-pct="75">75%</button>
+              <button type="button" class="pct-btn percent-btn" data-pct="100">100%</button>
+            </div>
+          </div>
+
+          <div id="priceInfo">
+            <div class="price-row">
+              <span class="lbl">预估获得</span>
+              <span id="estimatedPrice" class="val est">-</span>
+            </div>
+            <div class="price-row">
+              <span class="lbl">最低获得</span>
+              <span id="minOutput" class="val min">-</span>
+            </div>
+          </div>
+
+          <div class="warning-box" id="warningBox">⚠️ 滑点 ≥25%，注意三明治攻击风险</div>
+
+          <div class="settings-row">
+            <div class="setting-col">
+              <div class="form-label">滑点 (%)</div>
+              <div id="slipPresets" class="slip-presets"></div>
+              <input id="slippage" type="number" class="form-input" value="15" min="0.1" max="100" step="0.1">
+            </div>
+            <div class="setting-col" id="gasCol">
+              <div class="form-label" id="gasLabel">Gas (Gwei)</div>
+              <input id="gasPriceInput" type="number" class="form-input" value="3" min="0" step="any" style="margin-top:26px;">
+            </div>
+            <div class="setting-col" id="jitoCol" style="display:none;">
+              <div class="form-label">Jito Tip (SOL)</div>
+              <input id="jitoTipInput" type="number" class="form-input" value="0.0001" min="0" step="any" style="margin-top:26px;">
+            </div>
+          </div>
+
+          <button type="button" id="tradeBtn" class="btn-trade btn-buy">🚀 买入</button>
+
+          <div id="statusBar" class="status-bar"></div>
+        </div>
       </div>
     </div>
   </div>

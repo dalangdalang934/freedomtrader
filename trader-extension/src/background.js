@@ -347,6 +347,18 @@ const handlers = {
     floatingWindowId = win.id ?? null;
     return { ok: true, reused: false, windowId: floatingWindowId };
   },
+
+  async openInPageOverlay() {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab?.id) return { ok: false, error: '未找到当前标签页' };
+
+    try {
+      await chrome.tabs.sendMessage(tab.id, { type: 'FT_OPEN_OVERLAY' });
+      return { ok: true, tabId: tab.id };
+    } catch (e) {
+      return { ok: false, error: e?.message || '当前页面无法唤起网页快捷交易' };
+    }
+  },
 };
 
 async function sendToJito(rawBase64) {

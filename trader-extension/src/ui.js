@@ -64,6 +64,19 @@ export function showToast(msg, type = 'success', duration = 3000) {
   setTimeout(() => toast.classList.remove('show'), duration);
 }
 
+export function updateHeaderToken(label = '') {
+  const chip = $('headerToken');
+  const text = $('headerTokenText');
+  if (!chip || !text) return;
+  if (!label) {
+    text.textContent = '当前代币';
+    chip.classList.remove('show');
+    return;
+  }
+  text.textContent = label;
+  chip.classList.add('show');
+}
+
 export function updateSlippageBtn(val) {
   document.querySelectorAll('.slip-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.slip === val));
   $('warningBox').classList.toggle('show', parseFloat(val) >= 25);
@@ -422,8 +435,8 @@ export function setupEvents() {
   if (quoteSelect) quoteSelect.onchange = () => switchQuoteToken(quoteSelect.value);
   if (openFloatBtn) {
     openFloatBtn.onclick = async () => {
-      const res = await chrome.runtime.sendMessage({ action: 'openFloatingWindow' }).catch(() => null);
-      if (!res?.ok) showToast('悬浮窗打开失败', 'error');
+      const res = await chrome.runtime.sendMessage({ action: 'openInPageOverlay' }).catch(() => null);
+      if (!res?.ok) showToast('当前页面无法唤起网页快捷交易', 'error');
     };
   }
 

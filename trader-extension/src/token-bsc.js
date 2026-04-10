@@ -2,7 +2,7 @@ import { formatUnits, parseUnits } from 'viem';
 import { FREEDOM_ROUTER, ROUTER_ABI, ERC20_ABI, ROUTE, ETH_SENTINEL } from './constants.js';
 import { state } from './state.js';
 import { $, isValidAddress, formatNum, escapeHtml } from './utils.js';
-import { showStatus } from './ui.js';
+import { showStatus, updateHeaderToken } from './ui.js';
 import { updateBalanceHint } from './wallet.js';
 import { updatePrice } from './ui.js';
 
@@ -85,6 +85,7 @@ export async function detectBscToken(addr) {
       }
       badge.classList.add('show');
     }
+    updateHeaderToken(state.tokenInfo.symbol || '当前代币');
 
     if (hasPool) {
       showBscLPInfo(info, route);
@@ -174,6 +175,7 @@ function showBscLPInfo(info, route) {
 export function clearBscTokenDisplay() {
   state.tokenInfo = { decimals: 18, symbol: '', balance: 0n };
   state.lpInfo = { hasLP: false, isInternal: false, routeSource: ROUTE.NONE };
+  updateHeaderToken('');
   $('tokenBalanceDisplay').textContent = '-';
   const badge = $('tokenNameBadge'); if (badge) badge.classList.remove('show');
   const priceTag = $('tokenPriceTag'); if (priceTag) priceTag.style.display = 'none';

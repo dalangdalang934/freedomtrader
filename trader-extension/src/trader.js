@@ -15,11 +15,50 @@ function applyWindowMode() {
   const mode = params.get('mode');
   const isFloatMode = mode === 'float';
   const isEmbeddedMode = mode === 'embedded';
+  state.embeddedMode = isEmbeddedMode;
   document.body.classList.toggle('float-mode', isFloatMode);
   document.body.classList.toggle('embedded-mode', isEmbeddedMode);
 
   const openFloatBtn = $('openFloatBtn');
   if (openFloatBtn) openFloatBtn.style.display = (isFloatMode || isEmbeddedMode) ? 'none' : '';
+
+  const advancedToggleBtn = $('advancedToggleBtn');
+  if (advancedToggleBtn && isEmbeddedMode) {
+    document.body.classList.remove('advanced-open');
+    advancedToggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('advanced-open');
+    });
+  }
+}
+
+function readEmbedTargetFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const address = (params.get('address') || '').trim();
+  const chain = params.get('chain') === 'sol' ? 'sol' : 'bsc';
+  return address ? { address, chain } : null;
+}
+
+async function applyEmbedTarget(target) {
+  if (!target?.address) return;
+
+  if (target.chain && target.chain !== state.currentChain) {
+    await switchChain(target.chain);
+  }
+
+  const input = $('tokenAddress');
+  if (!input) return;
+  if (input.value === target.address && state.tokenInfo.address) return;
+
+  input.value = target.address;
+  state.pendingEmbedTarget = target;
+  await detectToken(target.address);
+}
+
+async function applyPendingEmbedTarget() {
+  if (!state.pendingEmbedTarget?.address) return;
+  const target = state.pendingEmbedTarget;
+  state.pendingEmbedTarget = null;
+  await applyEmbedTarget(target);
 }
 
 // ── Storage keys per chain ──────────────────────────────────────────────────
@@ -198,6 +237,7 @@ async function initAfterUnlock() {
   renderAllQuickButtons();
   renderWalletSelector();
   await loadBalances();
+  await applyPendingEmbedTarget();
 
 }
 
@@ -219,8 +259,15 @@ async function init() {
 // ── Entry point ─────────────────────────────────────────────────────────────
 function onReady() {
   applyWindowMode();
+  const embedTarget = readEmbedTargetFromUrl();
+  if (embedTarget) state.pendingEmbedTarget = embedTarget;
   init();
   setInterval(loadBalances, 30000);
+  window.addEventListener('message', (event) => {
+    const data = event?.data;
+    if (!data || data.type !== 'FT_EMBED_TARGET' || !data.address) return;
+    applyEmbedTarget({ address: data.address, chain: data.chain === 'sol' ? 'sol' : 'bsc' });
+  });
   chrome.runtime.onMessage.addListener((message) => {
     if (message.type === 'SOL_RPC_UPDATED') {
       state.solConfig.rpcUrl = message.rpcUrl || '';

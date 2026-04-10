@@ -2,6 +2,8 @@ export const state = {
   config: {},
   tradeMode: 'buy',
   currentChain: 'bsc',
+  embeddedMode: false,
+  pendingEmbedTarget: null,
   amountDrafts: {
     bsc: { buy: '', sell: '' },
     sol: { buy: '', sell: '' },
