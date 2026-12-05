@@ -1029,3 +1029,18 @@ Chronological record of development sessions, decisions, and changes.
 - 推送插件相关提交到现有 GitHub 远端
 
 ---
+
+
+## 2026-12-06 — 补充配套看盘工具与链上买币指南链接
+
+**Scope:** docs
+
+**Changes:**
+- 在 `README.md` 顶部补充同作者免费看盘工具入口（筹码分布、合约异动、Hyperliquid 大户持仓、USDT 汇率）
+- 在小费章节下方补充交易所买 BNB / SOL 提币费率对比及手续费返佣入口
+
+**Files touched:**
+- `README.md`
+- `DEVLOG.md`
+
+---

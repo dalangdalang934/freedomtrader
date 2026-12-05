@@ -4,6 +4,8 @@ BSC + Solana 双链聚合交易终端 — Chrome 侧边栏扩展。
 
 **0 手续费**，多钱包批量交易，一键买卖，秒级上链。覆盖 Pump.fun / PumpSwap / Four.meme / Flap / PancakeSwap，自动识别交易路径。
 
+同作者看盘工具（免费免登录）：[筹码分布](https://holdwins.com/chip-distribution/) · [合约持仓与费率异动](https://holdwins.com/market-intel/) · [Hyperliquid 大户持仓](https://holdwins.com/hyperliquid-tracker/) · [USDT 汇率换算](https://holdwins.com/crypto-price/usdt/)
+
 ## 功能
 
 - **双链支持** — BSC 和 Solana 顶部一键切换，钱包、余额、LP 信息无缝联动
@@ -128,6 +130,14 @@ cd FreedomRouter && npm install && npx hardhat compile
 BSC：[`0x2De78dd769679119b4B3a158235678df92E98319`](https://bscscan.com/address/0x2De78dd769679119b4B3a158235678df92E98319)（合约硬编码）
 
 SOL：[`D6kPpTmJQA3eCLAZVJj8c3JKsrmHzm9q9sTQu6BvzPxP`](https://solscan.io/account/D6kPpTmJQA3eCLAZVJj8c3JKsrmHzm9q9sTQu6BvzPxP)
+
+## 买 BNB / SOL 提币与手续费返佣
+
+平时从交易所买 BNB、SOL 提币上链或打合约，可以用作者的币安推荐码 **`BNPRIME`**，手续费返 20%，永久有效：
+
+- [币安注册（已填 BNPRIME，手续费返 20%）](https://holdwins.com/go/binance/) · [老用户申请绑定](https://holdwins.com/go/bind-ref/)
+- [币安无私钥钱包（邀请码 ALPHAS，链上 Swap 手续费 7 折）](https://web3.binance.com/referral?ref=ALPHAS)
+- [各条链 USDT / BNB 提币手续费对比](https://holdwins.com/guides/binance-usdt-network-fee-guide/)
 
 ## 项目结构
 
